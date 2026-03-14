@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  database:
+    image: postgres:15-alpine
+    container_name: nexus-db
+    environment:
+      POSTGRES_DB: nexusproxy
+      POSTGRES_USER: nexusadmin
+      POSTGRES_PASSWORD: secure_db_password_123!
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexusadmin -d nexusproxy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  java-backend:
+    build: 
+      context: ./java-backend
+      dockerfile: Dockerfile
+    container_name: nexus-java-api
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      - DB_URL=jdbc:postgresql://database:5432/nexusproxy
+      - DB_USERNAME=nexusadmin
+      - DB_PASSWORD=secure_db_password_123!
+      - DB_DRIVER=org.postgresql.Driver
+      - DB_DIALECT=org.hibernate.dialect.PostgreSQLDialect
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  node-proxy:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: nexus-node-proxy
+    depends_on:
+      - java-backend
+    environment:
+      - JAVA_BACKEND_URL=http://java-backend:8080
+      - FRONTEND_URL=http://localhost:5173
+      - PORT=3000
+    ports:
+      - "3000:3000"
+      - "8081:8080" # Mapping internal MITM proxy 8080 to host 8081
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_BASE=http://localhost:3000
+    container_name: nexus-frontend
+    depends_on:
+      - node-proxy
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

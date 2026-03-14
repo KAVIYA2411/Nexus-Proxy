@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cyber-black text-cyber-textWhite font-sans antialiased overflow-hidden;
+  }
+}
+
+@layer components {
+
+  /* Solid Dark Panel */
+  .glass-panel {
+    @apply bg-cyber-panel border border-cyber-border rounded shadow-md;
+  }
+
+  /* Accent Text Elements */
+  .neon-text-cyan {
+    @apply text-cyber-neonCyan font-bold;
+  }
+
+  .neon-text-green {
+    @apply text-cyber-neonGreen font-bold;
+  }
+
+  .neon-border-cyan {
+    @apply border-cyber-neonCyan;
+  }
+
+  .neon-border-green {
+    @apply border-cyber-neonGreen;
+  }
+
+  /* Custom Scrollbar for dark theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: theme('colors.cyber.black');
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: theme('colors.cyber.border');
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: theme('colors.cyber.textGray');
+  }
+}
